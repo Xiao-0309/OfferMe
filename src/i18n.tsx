@@ -87,7 +87,7 @@ const zh = {
       continuous: '持续',
       free: '问',
       translate: '译',
-      vision: '截图',
+      vision: '图片',
     } as Record<'segment' | 'continuous' | 'free' | 'translate' | 'vision', string>,
     switchTitle: '切换会话',
     renameTitle: '重命名当前会话',
@@ -114,7 +114,7 @@ const zh = {
     genWaiting: '生成中…（深度/思考模型会先思考几秒）',
     freePlaceholder: '随便问：基于当前对话向 AI 提问…',
     ask: '问',
-    shotTitle: '截图框选问视觉模型（拉框选区域，输入框内容作为问题）',
+    shotTitle: '截取所选屏幕并提问（输入框内容作为问题）',
   },
   status: {
     state: {
@@ -279,7 +279,7 @@ const zh = {
         lines: [
           'OfferMe 是独立维护的面试练习与云端会议助手：转写和回答分别使用你配置的服务商，不需要 OfferMe 账号。',
           '设置、会话、简历等数据保存在本机的用户数据目录，卸载默认不会删除。',
-          '以 Apache License 2.0 开源；原作者与继承代码声明见 LICENSE、NOTICE 和 UPSTREAM.md。',
+          '许可按版本与内容划分：既有代码保留 Apache-2.0，后续新增原创内容适用非商业条款；详见 LICENSE 和 docs/LICENSING.md。',
           '本工具面向个人学习与辅助用途，能否在会议 / 面试中使用请自行确认所在地法律与对方规则。',
         ],
       },
@@ -414,7 +414,7 @@ const zh = {
     otherHint:
       '麦克风开关与多模态切换在标题栏；简历/岗位JD 在右栏「📄简历」「📋JD」按会话导入（支持 docx/pdf）。',
     hotkeyToggle: '呼出/隐藏快捷键',
-    hotkeyShot: '截图快捷键（框选截图问答，如 Control+Shift+S）',
+    hotkeyShot: '静默全屏截图问答快捷键（不弹出框选层，如 Control+Shift+S）',
     autoLaunch: '开机自动启动',
     autoLaunchOn: '开启',
     autoLaunchOff: '关闭（默认）',
@@ -505,7 +505,7 @@ const en: Dict = {
       continuous: 'Auto',
       free: 'Ask',
       translate: 'Tr',
-      vision: 'Shot',
+      vision: 'Image',
     },
     switchTitle: 'Switch session',
     renameTitle: 'Rename current session',
@@ -533,7 +533,7 @@ const en: Dict = {
     genWaiting: 'Generating… (thinking models pause a few seconds first)',
     freePlaceholder: 'Ask anything about the current conversation…',
     ask: 'Ask',
-    shotTitle: 'Screenshot a region and ask the vision model (input text becomes the question)',
+    shotTitle: 'Capture the selected display and ask the vision model (input text becomes the question)',
   },
   status: {
     state: {
@@ -698,7 +698,7 @@ const en: Dict = {
         lines: [
           'OfferMe is an independently maintained interview-practice and cloud meeting workspace. Speech and answers use your chosen providers; no OfferMe account is needed.',
           'Settings, sessions and imported material live in the per-user data folder on this machine and survive an uninstall by default.',
-          'Open source under Apache-2.0. Original author and inherited-code notices are preserved in LICENSE, NOTICE and UPSTREAM.md.',
+          'Licensing is versioned: earlier material remains Apache-2.0; new original additions use noncommercial terms. See LICENSE and docs/LICENSING.md.',
           'Intended for personal learning and assistive use; whether you may use it in a meeting or interview is up to your local law and the other party.',
         ],
       },
@@ -835,7 +835,7 @@ const en: Dict = {
     otherHint:
       'The mic toggle and Text/Vision live in the title bar; import the resume/JD per session via “📄Resume” “📋JD” in the right pane (docx/pdf supported).',
     hotkeyToggle: 'Show/hide hotkey',
-    hotkeyShot: 'Screenshot hotkey (region screenshot Q&A, e.g. Control+Shift+S)',
+    hotkeyShot: 'Quiet full-screen screenshot Q&A hotkey (no selection overlay, e.g. Control+Shift+S)',
     autoLaunch: 'Start at login',
     autoLaunchOn: 'On',
     autoLaunchOff: 'Off (default)',

@@ -17,6 +17,7 @@ import {
   screen,
   session,
   shell,
+  systemPreferences,
 } from 'electron';
 import { bundledDocFile } from '../shared/docsLinks';
 import { checkAudioRoute, configureAudioRoute } from './services/audioRoute';
@@ -51,6 +52,7 @@ import { chatOnce, chatStream, type ChatResult } from './llm/adapter';
 import { runInterview } from './llm/interview';
 import type { InterviewRequest, InterviewResult } from '../shared/interview';
 import { visionChat } from './llm/vision';
+import { safeVisionError } from './llm/visionErrors';
 import {
   buildAnswerMessages,
   buildMemoUpdateMessages,
@@ -111,7 +113,22 @@ app.setPath('userData', join(app.getPath('appData'), 'OfferMe'));
 // single-instance lock so a test instance never collides with a real one
 if (process.env.OFFERME_USERDATA) app.setPath('userData', process.env.OFFERME_USERDATA);
 
-if (!app.requestSingleInstanceLock()) {
+// Support probe: reports only display/source IDs and permission state. It never
+// saves or prints screen pixels, and can run while the main app is open.
+if (process.argv.includes('--screen-probe')) {
+  void app.whenReady().then(async () => {
+    const access = systemPreferences.getMediaAccessStatus('screen');
+    const displays = screen.getAllDisplays().map((d) => ({ id: d.id, internal: d.internal, label: d.label }));
+    const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 2560, height: 1440 } });
+    ipcMain.handle(IPC.regionImage, () => null);
+    const overlay = new BrowserWindow({ show: false, webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true } });
+    await overlay.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(regionOverlayHtml('probe')));
+    const preloadAvailable = await overlay.webContents.executeJavaScript('typeof window.offerme?.regionImage === "function"');
+    overlay.close();
+    console.log(JSON.stringify({ access, displays, preloadAvailable, sources: sources.map((s) => ({ displayId: s.display_id, empty: s.thumbnail.isEmpty(), encodedLength: s.thumbnail.toDataURL().length })) }));
+    app.quit();
+  }).catch((error) => { console.error('Screen probe failed:', (error as Error).message); app.exit(1); });
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   bootstrap();
@@ -829,10 +846,52 @@ function bootstrap(): void {
     ipcMain.handle(IPC.sessionsLoad, () => sessionStore.load());
     ipcMain.on(IPC.sessionsSave, (_e, data) => sessionStore.save(data));
 
-    // ---- region screenshot: capture full screen, let the user drag a region
-    // on a STEALTH overlay that shows the capture as its (opaque) background —
-    // avoids the transparent-window black-screen bug and is excluded from
-    // recording via content protection. Returns the cropped image dataURL. ----
+    const screenshotDisplay = () => {
+      const selected = settings.data.ui.screenshotDisplay ?? 'internal';
+      const displays = screen.getAllDisplays();
+      if (selected.startsWith('display:')) {
+        const id = Number(selected.slice('display:'.length));
+        const match = displays.find((display) => display.id === id);
+        if (match) return match;
+      }
+      if (selected === 'primary') return screen.getPrimaryDisplay();
+      return displays.find((display) => display.internal) ?? screen.getPrimaryDisplay();
+    };
+    const screenshotSource = async (disp: Electron.Display, size: { width: number; height: number }) => {
+      let sources: Electron.DesktopCapturerSource[];
+      try {
+        sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
+      } catch (error) {
+        recordDiagnosticError('screenshot', (error as Error).message);
+        throw new Error(systemPreferences.getMediaAccessStatus('screen') === 'granted' ? 'SCREEN_CAPTURE_FAILED' : 'SCREEN_PERMISSION');
+      }
+      const source = sources.find((s) => s.display_id === String(disp.id)) ?? (sources.length === 1 ? sources[0] : undefined);
+      if (!source || source.thumbnail.isEmpty()) {
+        throw new Error(systemPreferences.getMediaAccessStatus('screen') === 'granted' ? 'SCREEN_SOURCE_MISSING' : 'SCREEN_PERMISSION');
+      }
+      return source;
+    };
+    ipcMain.handle(IPC.screenDisplays, () => {
+      const displays = screen.getAllDisplays();
+      const hasInternal = displays.some((display) => display.internal);
+      const primaryId = screen.getPrimaryDisplay().id;
+      return displays.map((display, index) => ({
+        value: display.internal ? 'internal' : !hasInternal && display.id === primaryId ? 'primary' : `display:${display.id}`,
+        label: display.label || `Display ${index + 1}`,
+        internal: display.internal,
+      }));
+    });
+
+    // Region selection uses content protection, which is only best-effort on
+    // recent macOS ScreenCaptureKit apps. The hotkey below avoids opening a
+    // selector at all; it cannot guarantee that a screen share hides OfferMe.
+    ipcMain.handle(IPC.screenCapture, async () => {
+      const disp = screenshotDisplay();
+      const source = await screenshotSource(disp, { width: 1600, height: 900 });
+      return source.thumbnail.toDataURL();
+    });
+
+    // ---- region screenshot: capture full screen, then crop a selected region ----
     let regionResolve: ((r: { x: number; y: number; width: number; height: number } | null) => void) | null = null;
     let pendingRegionImage: string | null = null;
     let regionWin: BrowserWindow | null = null;
@@ -852,15 +911,14 @@ function bootstrap(): void {
     });
 
     ipcMain.handle(IPC.regionPick, async () => {
-      const disp = screen.getPrimaryDisplay();
+      const disp = screenshotDisplay();
       const sf = disp.scaleFactor;
       const w = Math.round(disp.size.width * sf);
       const h = Math.round(disp.size.height * sf);
-      const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: w, height: h } });
-      const src = sources.find((s) => s.display_id === String(disp.id)) ?? sources[0];
-      if (!src) return null;
+      const src = await screenshotSource(disp, { width: w, height: h });
       const full = src.thumbnail;
       pendingRegionImage = full.toDataURL();
+      let overlayLoadFailed = false;
 
       const rect = await new Promise<{ x: number; y: number; width: number; height: number } | null>((resolve) => {
         regionResolve = resolve;
@@ -871,6 +929,7 @@ function bootstrap(): void {
           width: b.width,
           height: b.height,
           frame: false,
+          show: false,
           alwaysOnTop: true,
           skipTaskbar: true,
           hasShadow: false,
@@ -881,8 +940,9 @@ function bootstrap(): void {
           webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true },
         });
         regionWin = ov;
-        ov.setContentProtection(true); // selection overlay invisible to recording
+        ov.setContentProtection(true); // best-effort capture protection
         ov.setAlwaysOnTop(true, 'screen-saver');
+        if (process.platform === 'darwin') ov.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
         ov.on('closed', () => {
           if (regionResolve) {
             const f = regionResolve;
@@ -891,11 +951,14 @@ function bootstrap(): void {
           }
           regionWin = null;
         });
-        void ov.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(regionOverlayHtml(T().regionTip)));
+        void ov.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(regionOverlayHtml(T().regionTip)))
+          .then(() => { if (!ov.isDestroyed()) { ov.show(); ov.focus(); } })
+          .catch(() => { overlayLoadFailed = true; if (!ov.isDestroyed()) ov.close(); });
       });
 
       const img = pendingRegionImage;
       pendingRegionImage = null;
+      if (overlayLoadFailed) throw new Error('SCREEN_OVERLAY_FAILED');
       if (!rect || rect.width < 4 || rect.height < 4 || !img) return null;
       try {
         const cropped = full.crop({
@@ -1060,8 +1123,8 @@ function bootstrap(): void {
       return r.text;
     });
 
-    // ---- R5: screenshot -> vision model. Our own window is excluded from
-    // the capture automatically (content protection). ----
+    // ---- R5: screenshot or uploaded image -> vision model. Content
+    // protection is best-effort and does not guarantee capture exclusion. ----
     ipcMain.on(
       IPC.shotAsk,
       (_e, payload: { requestId: string; question: string; background?: string; imageDataUrl?: string }) => {
@@ -1078,12 +1141,11 @@ function bootstrap(): void {
       }
       const ac = new AbortController();
       llmControllers.set(payload.requestId, ac);
-      // region mode provides a pre-cropped image; else capture the full screen
+      // Use the supplied screenshot/upload, or capture the selected display.
       const imgP = payload.imageDataUrl
         ? Promise.resolve(payload.imageDataUrl)
-        : desktopCapturer
-            .getSources({ types: ['screen'], thumbnailSize: { width: 1600, height: 900 } })
-            .then((sources) => sources[0].thumbnail.toDataURL());
+        : screenshotSource(screenshotDisplay(), { width: 1600, height: 900 })
+            .then((source) => source.thumbnail.toDataURL());
       imgP
         .then((dataUrl) =>
           visionChat(
@@ -1098,8 +1160,9 @@ function bootstrap(): void {
         })
         .catch((e: Error) => {
           if (ac.signal.aborted) return;
-          console.error('[vision] request failed:', e.message);
-          sendEv({ requestId: payload.requestId, kind: 'error', message: e.message });
+          const safeMessage = safeVisionError(e.message, apiKey);
+          console.error('[vision] request failed:', safeMessage);
+          sendEv({ requestId: payload.requestId, kind: 'error', message: safeMessage });
         })
         .finally(() => llmControllers.delete(payload.requestId));
     });

@@ -76,6 +76,7 @@ export function defaultSettings(platform: string = process.platform): SettingsFi
       stealth: true,
       hotkeyToggle: hotkeys.toggle,
       hotkeyShot: hotkeys.shot,
+      screenshotDisplay: 'internal',
       opacity: 1,
       glassOpacity: 0.68,
       // medium = 16px answer body (was 13px) — readable at a glance mid-interview

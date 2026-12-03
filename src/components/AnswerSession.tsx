@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KbSlot, StoredSession } from '../../shared/protocol';
 import { Icon } from './Icon';
 import { useT } from '../i18n';
+import { screenshotErrorMessage } from '../screenshotError';
 
 export type TurnKind = 'segment' | 'continuous' | 'free' | 'translate' | 'vision';
 
@@ -16,10 +17,22 @@ export interface AnswerTurn {
   error?: string;
 }
 
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const SUPPORTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function readImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Invalid image data'));
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read image'));
+    reader.readAsDataURL(file);
+  });
+}
+
 /**
  * 智能体 conversation panel (R4) with a multi-session bar. Answers ACCUMULATE
  * as a scrolling session (never replaced); each meeting is its own session
- * with its own knowledge base. The 📷 screenshot button only appears in
+ * with its own knowledge base. The 📷 full-display screenshot button only appears in
  * multimodal mode (it needs a vision model).
  */
 export function AnswerSession({
@@ -35,6 +48,8 @@ export function AnswerSession({
   visionReady,
   answersReady,
   answersHint,
+  screenshotDisplay,
+  onScreenshotDisplayChange,
   onSwitch,
   onNew,
   onDelete,
@@ -60,6 +75,8 @@ export function AnswerSession({
   /** false = no LLM configured; asking is disabled with an explanation */
   answersReady: boolean;
   answersHint: string;
+  screenshotDisplay: string;
+  onScreenshotDisplayChange: (value: string) => Promise<void>;
   onSwitch: (id: string) => void;
   onNew: () => void;
   onDelete: (id: string) => void;
@@ -75,6 +92,13 @@ export function AnswerSession({
   const boxRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const activeSessionRef = useRef(currentId);
+  activeSessionRef.current = currentId;
+  const [image, setImage] = useState<{ name: string; dataUrl: string } | null>(null);
+  const [imageError, setImageError] = useState('');
+  const [screenshotBusy, setScreenshotBusy] = useState(false);
+  const [displays, setDisplays] = useState<{ value: string; label: string; internal: boolean }[]>([]);
   const [editing, setEditing] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const currentName = sessions.find((s) => s.id === currentId)?.name ?? '';
@@ -82,6 +106,13 @@ export function AnswerSession({
   useEffect(() => {
     if (stick.current && boxRef.current) boxRef.current.scrollTop = turns.length ? boxRef.current.scrollHeight : 0;
   });
+
+  useEffect(() => { setImage(null); setImageError(''); }, [currentId]);
+
+  const refreshDisplays = () => {
+    void window.offerme.screenshotDisplays().then(setDisplays).catch(() => setDisplays([]));
+  };
+  useEffect(() => { refreshDisplays(); }, []);
 
   const onScroll = () => {
     const el = boxRef.current;
@@ -91,9 +122,29 @@ export function AnswerSession({
 
   const submit = () => {
     const q = inputRef.current?.value.trim();
-    if (!q) return;
-    onFreeAsk(q);
+    if (!q && !image) return;
+    if (image ? !visionReady : !answersReady) return;
+    if (image) {
+      onShotAsk(q || (t.uiLang === 'zh' ? '请描述这张图片，并回答其中的问题。' : 'Describe this image and answer any question in it.'), image.dataUrl);
+      setImage(null);
+    } else if (q) onFreeAsk(q);
     if (inputRef.current) inputRef.current.value = '';
+  };
+
+  const attachImage = async (file?: File) => {
+    if (!file) return;
+    const selectedSession = currentId;
+    setImageError('');
+    if (!SUPPORTED_IMAGE_TYPES.has(file.type) || file.size > MAX_IMAGE_BYTES) {
+      setImageError(t.uiLang === 'zh' ? '请选择 10 MB 以内的 PNG、JPEG 或 WebP 图片。' : 'Choose a PNG, JPEG or WebP image under 10 MB.');
+      return;
+    }
+    try {
+      const dataUrl = await readImage(file);
+      if (activeSessionRef.current === selectedSession) setImage({ name: file.name, dataUrl });
+    } catch {
+      if (activeSessionRef.current === selectedSession) setImageError(t.uiLang === 'zh' ? '图片读取失败，请重试。' : 'Could not read the image. Try again.');
+    }
   };
 
   return (
@@ -183,38 +234,68 @@ export function AnswerSession({
         )}
       </div>
       {!answersReady && <div className="kb-notice">{answersHint}</div>}
+      {image && <div className="answer-attachment"><Icon name="file" size={15}/><span title={image.name}>{image.name}</span><button type="button" className="icon-button" onClick={() => setImage(null)} aria-label={t.uiLang === 'zh' ? '移除图片' : 'Remove image'}><Icon name="close" size={14}/></button></div>}
+      {imageError && <div className="answer-attachment-error" role="alert">{imageError}</div>}
+      {screenshotBusy && <div className="answer-capture-status">{t.uiLang === 'zh' ? '正在截取所选屏幕…' : 'Capturing the selected display…'}</div>}
+      {visionReady && displays.length > 1 && (
+        <label className="answer-capture-target">
+          <span>{t.uiLang === 'zh' ? '截图屏幕' : 'Capture display'}</span>
+          <select
+            value={displays.some((display) => display.value === screenshotDisplay) ? screenshotDisplay : displays.find((display) => display.internal)?.value ?? displays[0].value}
+            onFocus={refreshDisplays}
+            onChange={(event) => void onScreenshotDisplayChange(event.target.value)}
+            title={t.uiLang === 'zh' ? '相机按钮和截图快捷键都使用此屏幕' : 'Camera button and screenshot hotkey both use this display'}
+          >
+            {displays.map((display) => <option key={display.value} value={display.value}>{display.internal ? (t.uiLang === 'zh' ? 'MacBook 内建屏幕' : 'Built-in display') : display.label}</option>)}
+          </select>
+        </label>
+      )}
       <div className="answer-input">
         <input
           ref={inputRef}
-          disabled={!answersReady}
+          disabled={!answersReady && !visionReady}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit();
           }}
-          placeholder={answersReady ? t.answer.freePlaceholder : answersHint}
+          placeholder={answersReady || visionReady ? t.answer.freePlaceholder : answersHint}
         />
         <button
           className="btn btn-primary"
           aria-label={t.uiLang === 'zh' ? '发送问题' : 'Send question'}
-          disabled={!answersReady}
+          disabled={!answersReady && !(visionReady && image)}
           title={answersReady ? undefined : answersHint}
           onClick={submit}
         >
           <Icon name="send" size={17}/><span>{t.uiLang === 'zh' ? '发送' : 'Send'}</span>
         </button>
         {visionReady && (
+          <>
+          <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(event) => { void attachImage(event.target.files?.[0]); event.target.value = ''; }}/>
+          <button className="btn" type="button" title={t.uiLang === 'zh' ? '上传图片提问（PNG/JPEG/WebP，最多 10 MB）' : 'Upload an image to ask about (PNG/JPEG/WebP, up to 10 MB)'} aria-label={t.uiLang === 'zh' ? '上传图片' : 'Upload image'} onClick={() => imageInputRef.current?.click()}><Icon name="file"/></button>
           <button
             className="btn"
+            disabled={screenshotBusy}
             title={t.answer.shotTitle}
             onClick={async () => {
-              const q = inputRef.current?.value.trim() ?? '';
-              const img = await window.offerme.pickRegion();
-              if (!img) return; // cancelled
-              if (inputRef.current) inputRef.current.value = '';
-              onShotAsk(q, img);
+              setScreenshotBusy(true);
+              try {
+                setImageError('');
+                const q = inputRef.current?.value.trim() ?? '';
+                const img = await window.offerme.captureScreen();
+                if (!img) throw new Error('SCREEN_CAPTURE_FAILED');
+                if (inputRef.current) inputRef.current.value = '';
+                setImage(null);
+                onShotAsk(q, img);
+              } catch (error) {
+                setImageError(screenshotErrorMessage(error, t.uiLang === 'zh'));
+              } finally {
+                setScreenshotBusy(false);
+              }
             }}
           >
             <Icon name="camera"/>
           </button>
+          </>
         )}
       </div>
     </section>

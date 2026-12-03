@@ -172,6 +172,12 @@ button { -webkit-app-region: no-drag; }
 .answer-input input::placeholder { color: var(--text-faint); }
 .answer-input>.btn-primary { min-width: 38px; padding: 10px; }
 .answer-input>.btn-primary span { display: none; }
+.answer-attachment { display: flex; align-items: center; gap: 8px; margin: 0 16px 4px; padding: 7px 9px; border: 1px solid var(--border-1); border-radius: 8px; background: var(--pane-bg); font-size: 12px; }
+.answer-attachment span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.answer-attachment-error { margin: 0 16px 4px; color: var(--danger); font-size: 12px; }
+.answer-capture-target { display: flex; align-items: center; gap: 8px; padding: 6px 16px 0; color: var(--text-muted); font-size: 11px; }
+.answer-capture-target select { min-width: 0; max-width: 190px; padding: 4px 7px; border: 1px solid var(--border-1); border-radius: 7px; background: var(--input-bg); color: var(--text); font-size: 11px; }
+.answer-capture-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 16px; color: var(--text-muted); font-size: 11px; }
 .kb-notice { padding: 7px 16px; font-size: 10px; border-bottom: 0; }
 .statusbar { min-height: 38px; margin: 0 24px; padding: 8px 0; border: 0; background: none; font-size: 10px; flex-shrink: 0; }
 .statusbar .tag { padding: 3px 7px; font-size: 9px; border-radius: 5px; }

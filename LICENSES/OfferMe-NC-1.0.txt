@@ -1,0 +1,87 @@
+OfferMe Noncommercial License 1.0
+2026-10-31
+
+1. Scope
+
+"Covered Material" means copyrightable original material explicitly offered
+under these terms by its copyright holder or authorized licensor ("Licensor").
+In the OfferMe repository, the root LICENSE defines the version boundary and
+exclusions. Pre-existing Apache-2.0 material, third-party components and prior
+permissions are excluded. "You" means the person or entity exercising this
+license. Only rights controlled by Licensor are granted.
+
+2. Noncommercial permission
+
+Subject to these terms, Licensor grants You a worldwide, nonexclusive, no-fee
+copyright license to use, reproduce, study, modify, display and redistribute
+Covered Material, including source and compiled forms, solely for Noncommercial
+Purposes.
+
+"Noncommercial Purposes" are activities not undertaken for a business, employer,
+client, financial compensation or commercial advantage, with this explicit
+personal-use exception: an individual's personal study, skills practice,
+job application/interview preparation and degree-related academic defense are
+permitted even when seeking paid employment or receiving a scholarship. Paying
+an independent API provider for those allowed personal activities does not
+itself make them commercial.
+
+3. Uses requiring separate written permission
+
+The permission above does not cover:
+(a) internal or external use by or on behalf of a business or employer, including
+    enterprise deployment, work meetings and services to clients;
+(b) sale, rental, paid distribution, sublicensing for a fee or paid hosted access;
+(c) inclusion in commercial products or services, including advertising-supported
+    services, paid coaching/training, consulting and subscriptions; or
+(d) using Covered Material to provide a compensated service for another person.
+
+These uses require prior written permission from every relevant rights holder.
+No commercial, patent or trademark license is implied. These restrictions do not
+limit separate Apache-2.0 or other rights in excluded material.
+
+4. Sharing and modifications
+
+When sharing Covered Material or adaptations, retain this license, its scope
+notice and applicable copyright, provenance and third-party notices. Clearly
+mark modifications. Do not imply endorsement or misrepresent an adaptation as
+an official OfferMe release. Preserve recipients' rights under these terms and
+do not remove the noncommercial condition from Covered Material. Unrelated work
+and excluded material are not relicensed by this condition.
+
+Free, noncommercial sharing of official promotional material with attribution
+and a project link is permitted to the extent Licensor controls the rights.
+This does not authorize selling it or implying an endorsement. Statutory
+quotation, fair use and other mandatory exceptions remain unaffected.
+
+5. Ownership and contributions
+
+Rights remain with their respective holders. Neither this license nor a
+contribution assigns copyright or gives another person authority to grant
+commercial licenses on the contributor's behalf. Separate written agreement
+is required for such authority.
+
+6. Term and termination
+
+Permission continues while You comply. It terminates automatically for a material
+breach and is reinstated once if You cure the breach within 30 days of discovering
+it. Further reinstatement requires written permission. Termination does not
+revoke compliant downstream rights or rights under separate licenses.
+
+7. Warranty and liability
+
+To the extent permitted by applicable law, Covered Material is provided "AS IS",
+without warranties of merchantability, fitness, title or noninfringement.
+Licensor is not liable for losses arising from use, including lost profits,
+lost data and interrupted business. Nothing excludes rights or liability that
+applicable law does not permit to be excluded.
+
+8. Other terms
+
+Rights not expressly granted are reserved. Separate written agreements may grant
+additional permission. An unenforceable provision does not invalidate remaining
+terms. Activities that do not require copyright permission are not restricted.
+
+This is a custom source-available license, not an OSI-approved open-source
+license. The English text is authoritative; translations are explanatory. The
+version boundary and exclusions in the root LICENSE take precedence over an
+inconsistent summary. No provision revokes an earlier Apache-2.0 grant.

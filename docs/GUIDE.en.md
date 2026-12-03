@@ -139,7 +139,9 @@ Minimized/hidden windows can be restored from the Dock/taskbar or tray menu. Clo
 
 ## 9. Optional screenshot questions
 
-Configure the vision provider separately, using a Chat Completions endpoint that accepts image inputs. Switch to vision mode, choose a screenshot region, and ask a question. The selected image is sent to that provider. A text-only model or a speech-model key will not satisfy this capability.
+Configure the vision provider separately, using a Chat Completions endpoint that accepts image inputs. Switch to vision mode. You can capture the selected display directly with the camera button or screenshot hotkey, or attach a PNG/JPEG/WebP image (up to 10 MB) beside the question box. With multiple displays connected, choose the capture display beside the question box; the built-in MacBook display is the default, and both screenshot methods use the saved selection. Type a question and send it; an attached image is sent with that question. The selected image and enabled background materials are sent to the vision provider. A text-only model or a speech-model key will not satisfy this capability.
+
+Screenshots do not open a selection window, but **no capture-exclusion method guarantees invisibility in every meeting app on macOS**. Recent ScreenCaptureKit-based sharing may include OfferMe despite content protection. Check the actual share preview before presenting, or share only the intended application window when suitable.
 
 ## Data storage and costs
 

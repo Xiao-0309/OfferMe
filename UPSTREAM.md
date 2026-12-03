@@ -2,7 +2,7 @@
 
 OfferMe is independently maintained by [Xiao-0309](https://github.com/Xiao-0309). Its public repository is [Xiao-0309/OfferMe](https://github.com/Xiao-0309/OfferMe).
 
-Parts of this codebase derive from [JWM0203/MeetingCopilot](https://github.com/JWM0203/MeetingCopilot), licensed under Apache-2.0. The starting source snapshot was upstream commit `337973a`, followed by local API and audio fixes. This repository preserves that license and attribution; it does not claim sole authorship of inherited code or endorsement by the upstream author.
+Parts of this codebase derive from [JWM0203/MeetingCopilot](https://github.com/JWM0203/MeetingCopilot), licensed under Apache-2.0. The starting source snapshot was upstream commit `337973a`, followed by local API and audio fixes. This repository preserves that license in LICENSES/Apache-2.0.txt and its attribution; it does not claim sole authorship of inherited code or endorsement by the upstream author.
 
 ## OfferMe changes
 
@@ -23,3 +23,7 @@ The initial Git commit is a transparent source snapshot of this derivative proje
 ## Interview-source material
 
 Source pages belong to their respective authors. The bank stores short paraphrased topics and attribution metadata, not complete articles or their answers. English translations are maintained separately from the original topic metadata. See [the bank guide](docs/INTERVIEW_BANK.md) and [source registry](resources/interview-bank/seed.json). Company names identify reported sources; they imply no sponsorship, verification or affiliation.
+
+## Prospective licensing policy
+
+Material already published through v0.7.0 retains its Apache-2.0 permissions. New original additions after the documented baseline use the separate noncommercial terms in [LICENSE](LICENSE). This does not restrict inherited code or revoke earlier permissions. See [the version boundary](docs/LICENSING.md).

@@ -45,3 +45,9 @@ Follow [the bank contribution rules](docs/INTERVIEW_BANK.md#contributing-topics)
 Include your OS, app version, the exact steps and the expected/actual behavior. For transcription failures, distinguish **provider test**, **audio signal**, **transcript** and **answer** results. A redacted diagnostics report is useful after you review it. Never attach your full profile, keys, private meeting recordings or real resume.
 
 Security issues should follow [SECURITY.md](SECURITY.md). Preserve existing copyright and license notices in contributed derivative files.
+
+## License your contribution explicitly
+
+Read [the scope and version boundary](docs/LICENSING.md). Preserve all existing licenses. For new original contributions, explicitly state in the PR whether you offer them under OfferMe Noncommercial License 1.0 or propose another compatible license. Do not submit third-party work without the necessary rights. The maintainer must resolve license scope before merging; silence is not permission to relicense prior contributions.
+
+A PR does not assign copyright or authorize the maintainer to sell commercial rights to contributor-owned material. Any such permission requires a separate written agreement.

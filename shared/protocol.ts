@@ -209,6 +209,8 @@ export interface SettingsFile {
     hotkeyToggle: string;
     /** global hotkey for region-screenshot Q&A */
     hotkeyShot: string;
+    /** screenshot target: built-in display (default) or display:<Electron display id> */
+    screenshotDisplay?: string;
     opacity: number;
     glassOpacity?: number;
     backgroundPalette?: import('./appearance').PaletteId;
@@ -290,6 +292,7 @@ export interface PublicSettings {
     stealth: boolean;
     hotkeyToggle: string;
     hotkeyShot: string;
+    screenshotDisplay?: string;
     opacity: number;
     glassOpacity?: number;
     backgroundPalette?: import('./appearance').PaletteId;
@@ -347,6 +350,7 @@ export interface SettingsPatch {
     stealth?: boolean;
     hotkeyToggle?: string;
     hotkeyShot?: string;
+    screenshotDisplay?: string;
     opacity?: number;
     glassOpacity?: number;
     backgroundPalette?: import('./appearance').PaletteId;
@@ -551,6 +555,9 @@ export const IPC = {
   sessionsSave: 'sessions:save',
   /** invoke: () => string|null — full-screen capture, drag a region (stealth overlay), returns cropped dataURL */
   regionPick: 'region:pick',
+  /** invoke: () => string|null — take a screen snapshot without showing a selector */
+  screenCapture: 'screen:capture',
+  screenDisplays: 'screen:displays',
   /** invoke (overlay→main): () => string|null — the captured full-screen image to draw */
   regionImage: 'region:image',
   /** send (overlay→main): (rect) — chosen region */

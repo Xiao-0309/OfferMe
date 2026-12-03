@@ -60,6 +60,10 @@ export interface OfferMeApi {
   }): void;
   /** capture full screen, drag a stealth region overlay; returns cropped dataURL or null */
   pickRegion(): Promise<string | null>;
+  /** capture a screen snapshot without opening a selection window */
+  captureScreen(): Promise<string | null>;
+  /** current display choices for region and hotkey screenshots */
+  screenshotDisplays(): Promise<{ value: string; label: string; internal: boolean }[]>;
   /** overlay-only: fetch the captured background image */
   regionImage(): Promise<string | null>;
   /** overlay-only: report chosen rect */
@@ -127,6 +131,8 @@ const api: OfferMeApi = {
   llmAsk: (payload) => ipcRenderer.send(IPC.llmAsk, payload),
   shotAsk: (payload) => ipcRenderer.send(IPC.shotAsk, payload),
   pickRegion: () => ipcRenderer.invoke(IPC.regionPick),
+  captureScreen: () => ipcRenderer.invoke(IPC.screenCapture),
+  screenshotDisplays: () => ipcRenderer.invoke(IPC.screenDisplays),
   regionImage: () => ipcRenderer.invoke(IPC.regionImage),
   regionRect: (r) => ipcRenderer.send(IPC.regionRect, r),
   regionCancel: () => ipcRenderer.send(IPC.regionCancel),

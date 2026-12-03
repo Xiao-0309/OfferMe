@@ -23,6 +23,8 @@ extraResources:
     to: docs
   - from: LICENSE
     to: docs/LICENSE
+  - from: LICENSES
+    to: docs/LICENSES
   - from: UPSTREAM.md
     to: docs/UPSTREAM.md
   - from: CHANGELOG.md

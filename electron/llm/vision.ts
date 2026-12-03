@@ -10,6 +10,7 @@
  */
 import { net, session, type Session } from 'electron';
 import { toProxyRules, type ChatMessage } from './adapter';
+import { safeVisionError } from './visionErrors';
 
 /** message.content, falling back to reasoning_content (MiMo/thinking models). */
 function extractVisionText(jsonBody: string): string {
@@ -77,9 +78,9 @@ export async function visionChat(
   });
 
   if (raw.status < 200 || raw.status >= 300) {
-    throw new Error(`Vision HTTP ${raw.status}: ${raw.body.slice(0, 300)}`);
+    throw new Error(`Vision HTTP ${raw.status}: ${safeVisionError(raw.body, config.apiKey).slice(0, 300)}`);
   }
   const text = extractVisionText(raw.body);
-  if (!text) throw new Error(`the vision model returned an empty result: ${raw.body.slice(0, 200)}`);
+  if (!text) throw new Error(`the vision model returned an empty result: ${safeVisionError(raw.body, config.apiKey).slice(0, 200)}`);
   return text;
 }

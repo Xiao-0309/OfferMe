@@ -31,6 +31,7 @@ import { LoopbackCapture } from './audio/loopbackCapture';
 import { MicCapture, listMics } from './audio/micCapture';
 import { TranscriptPanel } from './components/TranscriptPanel';
 import { SettingsPanel } from './components/SettingsPanel';
+import { screenshotErrorMessage } from './screenshotError';
 import { ServiceHealthPanel } from './components/ServiceHealthPanel';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { HelpPanel } from './components/HelpPanel';
@@ -273,12 +274,6 @@ export function App() {
     [appendTurn, currentMaterial, maybeTitle],
   );
 
-  /** region screenshot flow (📷 button or hotkey): drag a region, then ask */
-  const doRegionShot = useCallback(async () => {
-    const img = await window.offerme.pickRegion();
-    if (img) askShot('', img);
-  }, [askShot]);
-
   // ---- boot: load settings + sessions ----
   useEffect(() => {
     void window.offerme.getSettings().then((s) => {
@@ -383,7 +378,13 @@ export function App() {
       }
     });
 
-    const offShot = window.offerme.onShotHotkey(() => void doRegionShot());
+    // The global shortcut captures without showing the full-screen selector.
+    // The camera button uses the same selected-display snapshot.
+    const offShot = window.offerme.onShotHotkey(() => {
+      void window.offerme.captureScreen().then((img) => {
+        if (img) askShot('', img);
+      }).catch((e) => setKbNotice(screenshotErrorMessage(e, tRef.current.uiLang === 'zh')));
+    });
 
     window.__offermeAutoStart = () => void startCapture();
     // visual-QA hooks (OFFERME_MAIN_SHOT in electron/main.ts): open a panel from the
@@ -1104,6 +1105,11 @@ export function App() {
           visionReady={visionReady}
           answersReady={answersReady}
           answersHint={t.health.answersDisabled}
+          screenshotDisplay={settings?.ui.screenshotDisplay ?? 'internal'}
+          onScreenshotDisplayChange={async (value) => {
+            const next = await window.offerme.setSettings({ ui: { screenshotDisplay: value } });
+            setSettings(next);
+          }}
           onSwitch={setCurrentId}
           onNew={createSession}
           onDelete={deleteSession}

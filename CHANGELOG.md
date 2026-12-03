@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — 2026-12-03
+
+- Add uploaded PNG/JPEG/WebP image questions and selected-display screenshots, defaulting to the built-in MacBook display.
+- Capture the selected display directly with the camera button and screenshot hotkey; show actionable capture errors.
+- Redact vision-provider errors before logging or showing them in the app.
+- New original additions after the v0.7.0 baseline use a noncommercial source-available license. Existing Apache-2.0 grants, third-party terms and v0.7.0 downloads remain unchanged.
+- Personal learning, job-seeking and academic defenses are allowed; business use of covered new material needs separate written permission. See LICENSE for exact scope.
+
+
 ## 0.7.0 — 2026-10-31
 
 First public OfferMe release, with source and Apple Silicon macOS packages.

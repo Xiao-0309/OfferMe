@@ -105,6 +105,7 @@ app.whenReady().then(async () => {
     turns: [{ id: 'demo-answer', kind: 'segment', label: 'How would you evaluate the extra reranking stage?', status: 'done', text: 'Start with a held-out query set and a simple retrieval baseline. Compare candidate Recall@20, final MRR and nDCG, then measure end-to-end p95 latency.\n\nRun an ablation with and without the cross-encoder under the same relevance labels and compute budget. Investigate false positives and queries with no relevant documents.\n\nFor Atlas Search, explain how you would decide whether a quality gain justifies the additional latency. Report only measurements you actually collected; the demo materials do not claim production results.' }],
   }, { id: 'empty', name: 'New practice session', createdAt: t0 + 1, turns: [], segments: [] }] };
   ipcMain.handle('settings:get', publicSettings);
+  ipcMain.handle('screen:displays', () => [{ value: 'internal', label: 'Demo display', internal: true }]);
   ipcMain.handle('settings:set', (_e, patch) => { settings.applyPatch(patch); return publicSettings(); });
   ipcMain.handle('sessions:load', () => data);
   ipcMain.on('sessions:save', (_e, next) => { data = next; });
@@ -126,7 +127,7 @@ app.whenReady().then(async () => {
   assert.equal(await js('document.title'), 'OfferMe');
   assert.equal(await js("document.querySelector('.brand-wordmark').textContent"), 'OfferMe');
   assert.equal(await js("document.querySelector('.brand-mark').naturalWidth"), 1024);
-  assert(await js("document.querySelector('.workspace-sidebar').textContent.includes('0.7.0')"));
+  assert(await js(`document.querySelector('.workspace-sidebar').textContent.includes(${JSON.stringify(require('../package.json').version)})`));
   await shot('workspace');
   await nav('Session documents'); await click('View'); // first reference
   await until("!!document.querySelector('.document-preview')");

@@ -5,7 +5,7 @@
 <p align="center">Resume-grounded interview practice and a translucent workspace for conversations, documents and AI answers.</p>
 <p align="center">
   <a href="https://github.com/Xiao-0309/OfferMe/actions/workflows/ci.yml"><img src="https://github.com/Xiao-0309/OfferMe/actions/workflows/ci.yml/badge.svg" alt="Verify" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-123E37" alt="Apache-2.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-see%20scope-123E37" alt="Versioned license scope" /></a>
   <img src="https://img.shields.io/badge/desktop-macOS%20%7C%20Windows-123E37" alt="macOS and Windows" />
   <img src="https://img.shields.io/badge/models-cloud%20API%20only-123E37" alt="Cloud APIs only" />
 </p>
@@ -16,6 +16,8 @@
 OfferMe brings your resume, target role and project references into one desktop workspace. Prepare with sourced interview topics, rehearse your own answers, and review the concepts behind each question. When you need live transcription, connect a speech API and your meeting audio.
 
 **Bring your own API keys.** No local model downloads, GPU setup, OfferMe account or bundled provider credits. English is the default interface and answer language; Chinese remains available in Settings.
+
+**Licensing update:** v0.7.0 and previously published code remain Apache-2.0. New original additions after the documented baseline are source-available for noncommercial use; business use requires separate permission. [Read the scope and personal-use terms](docs/LICENSING.md).
 
 ## What you can do
 
@@ -28,7 +30,7 @@ OfferMe brings your resume, target role and project references into one desktop 
 | **Live transcription and answers** | Stream selected audio to an ASR provider; ask about a transcript segment or type a question. Answer and speech providers are configured separately. |
 | **A translucent desktop** | Light/dark themes, six background palettes, a custom color and adjustable surface transparency. Text remains readable. |
 | **Session workspace** | Keep separate transcripts, answers, materials and interview practice for each session. |
-| **Optional vision** | Configure an image-capable chat endpoint for screenshot questions. |
+| **Optional vision** | Configure an image-capable chat endpoint for selected-display screenshots or uploaded image questions. |
 
 ### Practice from your own work
 
@@ -114,4 +116,4 @@ Bug reports, translations, source-backed bank additions and provider compatibili
 
 ## License and acknowledgments
 
-OfferMe is maintained by [Xiao-0309](https://github.com/Xiao-0309) under [Apache-2.0](LICENSE). It has its own brand, application identity and data directory.
+OfferMe is maintained by [Xiao-0309](https://github.com/Xiao-0309) with [versioned licensing terms](LICENSE). It has its own brand, application identity and data directory.

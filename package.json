@@ -1,10 +1,10 @@
 {
   "name": "offerme",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Resume-grounded interview practice and cloud API meeting assistance",
   "main": "./out/main/index.js",
   "author": "Xiao-0309 and OfferMe contributors",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",
